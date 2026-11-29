@@ -33,7 +33,9 @@ make iOS
 ```
 
 After changing the selection or its settings in `mise.toml`, clean and generate
-again with `make apple_setup` in the selected environment. Use `export MISE_ENV=sui` for system SwiftUI,
+again with `make apple_setup` in the selected environment. This restores the
+source dependency revisions for 0.24.3 from the checked-in `.package.resolved`.
+Use `export MISE_ENV=sui` for system SwiftUI,
 or `unset MISE_ENV` to restore the default OpenSwiftUI source configuration.
 The selection applies to the current terminal session; set it again in a new
 terminal. For one command, use `mise --env osui-source exec -- <command>`.

@@ -2,6 +2,7 @@
 
 SAMPLE ?= HelloWorld
 CONFIGURATION ?= Debug
+SWIFTPM_DIR := OpenSwiftUISamples.xcworkspace/xcshareddata/swiftpm
 SAMPLES := $(sort $(patsubst Samples/%/Project.swift,%,$(wildcard Samples/*/Project.swift)))
 SIGNING_OPTIONS = $(if $(strip $(DEVELOPMENT_TEAM)),-allowProvisioningUpdates CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$(DEVELOPMENT_TEAM)")
 
@@ -18,6 +19,10 @@ apple_setup:
 	mise trust
 	mise install
 	mise exec -- tuist clean
+	# Restore the release pins when switching back from another renderer.
+	mkdir -p "$(SWIFTPM_DIR)"
+	cp .package.resolved "$(SWIFTPM_DIR)/Package.resolved.tmp"
+	mv -f "$(SWIFTPM_DIR)/Package.resolved.tmp" "$(SWIFTPM_DIR)/Package.resolved"
 	mise exec -- tuist generate --no-open
 
 iOS: DESTINATION ?= generic/platform=iOS Simulator
