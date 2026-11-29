@@ -8,6 +8,7 @@ Sample apps built with OpenSwiftUI for iOS, macOS, and visionOS.
 | --- | --- |
 | [HelloWorld](Samples/HelloWorld) | A globe image and a greeting |
 | [Game2048](Samples/Game2048) | A 2048 game with swipe and keyboard controls |
+| [TimingCurves](Samples/TimingCurves) | Compare four timing curves by scrubbing time or playing the same motion with different easing |
 
 ## Requirements
 
