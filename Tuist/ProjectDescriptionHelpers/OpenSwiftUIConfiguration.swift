@@ -23,15 +23,19 @@ struct OpenSwiftUIConfiguration {
         if binary {
             packages = [.package(
                 url: "https://github.com/OpenSwiftUIProject/OpenSwiftUI-spm.git",
-                from: "0.24.3"
+                exact: "0.25.0"
             )]
             appDependencies = []
             return
         }
 
+        // Pin the 0.25.0 source commit because its manifest uses branch dependencies.
         packages = local
             ? [.package(path: .relativeToRoot("../OpenSwiftUI"))]
-            : [.package(url: "https://github.com/OpenSwiftUIProject/OpenSwiftUI.git", branch: "main")]
+            : [.package(
+                url: "https://github.com/OpenSwiftUIProject/OpenSwiftUI.git",
+                revision: "bb1b121521e07e2fa0b6df8f05724ecdb8413e18"
+            )]
         let localFrameworks = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
@@ -49,6 +53,7 @@ struct OpenSwiftUIConfiguration {
                 .xcframework(path: .path("\(frameworksPath)/CoreUI/2024/CoreUI.xcframework")),
                 .xcframework(path: .path("\(frameworksPath)/CoreSVG/2024/CoreSVG.xcframework")),
                 .xcframework(path: .path("\(frameworksPath)/SFSymbols/2024/SFSymbols.xcframework")),
+                .xcframework(path: .path("\(frameworksPath)/Symbols/2024/Symbols.xcframework")),
                 .xcframework(path: .path("\(frameworksPath)/FeatureFlags/2024/FeatureFlags.xcframework")),
                 .xcframework(
                     path: .path("\(frameworksPath)/BLS/2024/BacklightServices.xcframework"),

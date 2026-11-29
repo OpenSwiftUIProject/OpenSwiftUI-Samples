@@ -20,7 +20,9 @@ extension Project {
                 bundleId: "org.OpenSwiftUIProject.\(name)",
                 deploymentTargets: deploymentTargets,
                 buildableFolders: ["Sources"],
-                dependencies: configuration.dependencies
+                dependencies: configuration.dependencies,
+                // Clang loads conflicting OpenSwiftUI module maps when it scans the generated C version file.
+                settings: .settings(base: ["VERSIONING_SYSTEM": ""])
             ),
             .target(
                 name: "\(name)App",

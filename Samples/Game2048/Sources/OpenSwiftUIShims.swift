@@ -6,7 +6,7 @@
 #if OpenSwiftUI
 import OpenSwiftUI
 
-// App-local no-op fallbacks for APIs missing from OpenSwiftUI 0.24.
+// App-local no-op fallbacks for APIs missing from OpenSwiftUI 0.25.
 // Remove these as the corresponding APIs become available upstream.
 
 // MARK: - Accessibility
@@ -27,20 +27,6 @@ extension View {
     }
 }
 
-// MARK: - Content transitions
-
-extension View {
-    nonisolated func contentTransition(_: ContentTransition) -> some View {
-        self
-    }
-}
-
-extension ContentTransition {
-    static func numericText(value _: Double) -> ContentTransition {
-        .identity
-    }
-}
-
 // MARK: - Window title
 
 extension WindowGroup {
@@ -56,10 +42,6 @@ struct WindowResizability: Sendable {
 }
 
 extension Scene {
-    nonisolated func defaultSize(width _: CGFloat, height _: CGFloat) -> some Scene {
-        self
-    }
-
     nonisolated func windowResizability(_: WindowResizability) -> some Scene {
         self
     }
