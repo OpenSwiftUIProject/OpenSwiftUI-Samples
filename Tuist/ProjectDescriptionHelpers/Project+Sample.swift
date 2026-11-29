@@ -20,7 +20,11 @@ extension Project {
                 bundleId: "org.OpenSwiftUIProject.\(name)",
                 deploymentTargets: deploymentTargets,
                 buildableFolders: ["Sources"],
-                dependencies: configuration.dependencies
+                dependencies: configuration.dependencies,
+                // Looking up the sample's Clang module for *_vers.c loads conflicting OpenSwiftUI source module maps.
+                settings: .settings(base: configuration.usesSource
+                    ? ["CLANG_ENABLE_MODULE_IMPLEMENTATION_OF": "NO"]
+                    : [:])
             ),
             .target(
                 name: "\(name)App",

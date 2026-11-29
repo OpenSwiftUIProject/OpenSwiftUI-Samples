@@ -3,13 +3,16 @@ import ProjectDescription
 
 struct OpenSwiftUIConfiguration {
     let enabled: Bool
+    let usesSource: Bool
     let packages: [Package.Dependency]
     let dependencies: [TargetDependency]
     let appDependencies: [TargetDependency]
 
     init() throws {
         let environment = ProcessInfo.processInfo.environment
+        let binary = environment["OPENSWIFTUI_BINARY"].map { $0 == "1" } ?? false
         enabled = environment["OPENSWIFTUI"].map { $0 == "1" } ?? true
+        usesSource = enabled && !binary
         guard enabled else {
             packages = []
             dependencies = []
@@ -17,13 +20,12 @@ struct OpenSwiftUIConfiguration {
             return
         }
 
-        let binary = environment["OPENSWIFTUI_BINARY"].map { $0 == "1" } ?? false
         let local = environment["OPENSWIFTUI_USE_LOCAL_DEPS"].map { $0 == "1" } ?? false
         dependencies = [.package(product: "OpenSwiftUI")]
         if binary {
             packages = [.package(
                 url: "https://github.com/OpenSwiftUIProject/OpenSwiftUI-spm.git",
-                from: "0.24.3"
+                from: "0.26.0"
             )]
             appDependencies = []
             return
@@ -47,8 +49,10 @@ struct OpenSwiftUIConfiguration {
                 .xcframework(path: .path("\(frameworksPath)/AG/2024/AttributeGraph.xcframework")),
                 .xcframework(path: .path("\(frameworksPath)/RB/2024/RenderBox.xcframework")),
                 .xcframework(path: .path("\(frameworksPath)/CoreUI/2024/CoreUI.xcframework")),
+                .xcframework(path: .path("\(frameworksPath)/CoreMaterial/2024/CoreMaterial.xcframework")),
                 .xcframework(path: .path("\(frameworksPath)/CoreSVG/2024/CoreSVG.xcframework")),
                 .xcframework(path: .path("\(frameworksPath)/SFSymbols/2024/SFSymbols.xcframework")),
+                .xcframework(path: .path("\(frameworksPath)/Symbols/2024/Symbols.xcframework")),
                 .xcframework(path: .path("\(frameworksPath)/FeatureFlags/2024/FeatureFlags.xcframework")),
                 .xcframework(
                     path: .path("\(frameworksPath)/BLS/2024/BacklightServices.xcframework"),
