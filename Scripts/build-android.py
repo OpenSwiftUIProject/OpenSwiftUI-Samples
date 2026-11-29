@@ -93,6 +93,8 @@ def ensure_sample_symlinks(repo_root: Path, android_dir: Path) -> list[str]:
     discovered: list[str] = []
     for project_file in sorted(samples_dir.glob("*/Project.swift")):
         sample_name = project_file.parent.name
+        if not (android_dir / "App" / sample_name / "AndroidEntry.swift").is_file():
+            continue
         discovered.append(sample_name)
         link_path = android_sources_dir / sample_name
         relative_target = Path("../../Samples") / sample_name / "Sources"

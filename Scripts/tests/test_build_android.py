@@ -16,12 +16,14 @@ spec.loader.exec_module(builder)
 class BuildAndroidTests(unittest.TestCase):
     def create_fake_workspace(self, root: Path, include_siblings: bool = True) -> Path:
         repo_root = root / "OpenSwiftUI-Samples"
+        android_dir = repo_root / "Android"
         for sample in ("HelloWorld", "Game2048"):
             sample_dir = repo_root / "Samples" / sample
             (sample_dir / "Sources").mkdir(parents=True)
             (sample_dir / "Project.swift").write_text("// stub\n", encoding="utf-8")
-        android_dir = repo_root / "Android"
-        android_dir.mkdir(parents=True)
+            entry = android_dir / "App" / sample / "AndroidEntry.swift"
+            entry.parent.mkdir(parents=True)
+            entry.touch()
         (android_dir / "gradlew").write_text("#!/bin/sh\n", encoding="utf-8")
         if include_siblings:
             (root / "OpenSwiftUI").mkdir(parents=True)
@@ -40,12 +42,16 @@ class BuildAndroidTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo_root = self.create_fake_workspace(Path(tmp))
             android_dir = repo_root / "Android"
+            apple_only = repo_root / "Samples" / "TimingCurves"
+            (apple_only / "Sources").mkdir(parents=True)
+            (apple_only / "Project.swift").touch()
             stale_link = android_dir / "Sources" / "HelloWorld"
             stale_link.parent.mkdir(parents=True)
             stale_link.symlink_to(Path("../../Samples/Wrong/Sources"))
 
             discovered = builder.ensure_sample_symlinks(repo_root, android_dir)
             self.assertEqual(discovered, ["Game2048", "HelloWorld"])
+            self.assertFalse((android_dir / "Sources" / "TimingCurves").is_symlink())
             for sample in discovered:
                 link = android_dir / "Sources" / sample
                 self.assertTrue(link.is_symlink())
