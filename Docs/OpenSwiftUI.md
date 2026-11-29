@@ -7,8 +7,8 @@ AttributeGraph (`osui-source,ag`).
 | Option | Effect |
 | --- | --- |
 | `sui` | Use system SwiftUI |
-| `osui-source` | Use remote OpenSwiftUI source on `main` |
-| `osui-binary` | Use prebuilt OpenSwiftUI from `OpenSwiftUI-spm` |
+| `osui-source` | Use remote OpenSwiftUI source at the 0.24.3 release commit |
+| `osui-binary` | Use prebuilt OpenSwiftUI 0.24.3 from `OpenSwiftUI-spm` |
 | `local` | Use `../OpenSwiftUI` and its sibling dependency checkouts |
 | `ag` | Use the AttributeGraph backend (default for OpenSwiftUI source) |
 | `compute` | Build Compute from source |

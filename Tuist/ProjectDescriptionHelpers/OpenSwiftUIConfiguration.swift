@@ -23,7 +23,7 @@ struct OpenSwiftUIConfiguration {
         if binary {
             packages = [.package(
                 url: "https://github.com/OpenSwiftUIProject/OpenSwiftUI-spm.git",
-                from: "0.24.3"
+                exact: "0.24.3"
             )]
             appDependencies = []
             return
@@ -31,7 +31,11 @@ struct OpenSwiftUIConfiguration {
 
         packages = local
             ? [.package(path: .relativeToRoot("../OpenSwiftUI"))]
-            : [.package(url: "https://github.com/OpenSwiftUIProject/OpenSwiftUI.git", branch: "main")]
+            : [.package(
+                url: "https://github.com/OpenSwiftUIProject/OpenSwiftUI.git",
+                // SwiftPM requires a revision because OpenSwiftUI 0.24.3 depends on branches.
+                revision: "8b4306a0ddebf53f792e6a6166a9929ac528ad11"
+            )]
         let localFrameworks = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
