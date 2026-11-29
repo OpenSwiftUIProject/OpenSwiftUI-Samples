@@ -1,0 +1,3 @@
+import TimingCurves
+
+TimingCurves.main()
