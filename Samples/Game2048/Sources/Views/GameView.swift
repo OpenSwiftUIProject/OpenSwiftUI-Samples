@@ -77,6 +77,7 @@ struct GameView: View {
 
             footer
         }
+        .buttonStyle(GameButtonStyle())
     }
 
     private var header: some View {
@@ -88,29 +89,30 @@ struct GameView: View {
 
             Spacer(minLength: 8)
 
-            VStack(spacing: 2) {
+            VStack(spacing: 0) {
                 Text("SCORE")
-                    .font(.caption2.weight(.bold))
+                    .font(.caption.weight(.bold))
+                    .tracking(0.8)
+                    .foregroundStyle(Color.tileDarkText)
                 Text(game.score.formatted())
-                    .font(.title3.monospacedDigit().weight(.black))
+                    .font(.system(.title2, design: .rounded, weight: .heavy).monospacedDigit())
+                    .foregroundStyle(Color.gameAccent)
+                    .minimumScaleFactor(0.75)
                     .contentTransition(
                         .numericText(value: Double(game.score))
                     )
             }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(Color.boardBackground, in: .rect(cornerRadius: 10))
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .frame(minWidth: 72, minHeight: 44)
+            .background(Color.gameAccent.opacity(0.12), in: .rect(cornerRadius: 12))
             .accessibilityElement(children: .combine)
 
             Button("New Game", systemImage: "arrow.clockwise") {
                 restart()
             }
             .labelStyle(.iconOnly)
-            .font(.title3.weight(.bold))
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.circle)
-            .tint(Color.tileDarkText)
             .accessibilityLabel("New Game")
         }
     }
@@ -150,8 +152,6 @@ struct GameView: View {
                 Button("Try Again", systemImage: "arrow.clockwise") {
                     restart()
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Color.tileDarkText)
             }
         }
         .transition(.opacity)
@@ -211,6 +211,22 @@ struct GameView: View {
             game.newGame()
         }
         isBoardFocused = true
+    }
+}
+
+private struct GameButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline.weight(.bold))
+            .foregroundStyle(Color.gameBackground)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(minWidth: 44, minHeight: 44)
+            .background(
+                configuration.isPressed ? Color.gameAccent.mix(with: .black, by: 0.2) : Color.gameAccent,
+                in: Capsule()
+            )
+            .contentShape(Capsule())
     }
 }
 

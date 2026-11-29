@@ -6,94 +6,78 @@
 #if OpenSwiftUI
 import OpenSwiftUI
 
-// App-local no-op fallbacks for APIs missing from OpenSwiftUI 0.24.
-// Remove these as the corresponding APIs become available upstream.
+// Prefer upstream overloads so a newer local checkout can supply missing APIs.
+// When upgrading OpenSwiftUI, temporarily remove @_disfavoredOverload
+// and rebuild. If a call is ambiguous, remove the shim and rebuild against the
+// new version. Keep the attribute on the remaining fallbacks.
 
 // MARK: - Accessibility
 
 extension View {
+    @_disfavoredOverload
     nonisolated func accessibilityLabel<S: StringProtocol>(_: S) -> some View {
         self
     }
 
+    @_disfavoredOverload
     nonisolated func accessibilityElement(
         children _: AccessibilityChildBehavior = .ignore
     ) -> some View {
         self
     }
 
+    @_disfavoredOverload
     nonisolated func accessibilityHidden(_: Bool) -> some View {
         self
-    }
-}
-
-// MARK: - Content transitions
-
-extension View {
-    nonisolated func contentTransition(_: ContentTransition) -> some View {
-        self
-    }
-}
-
-extension ContentTransition {
-    static func numericText(value _: Double) -> ContentTransition {
-        .identity
     }
 }
 
 // MARK: - Window title
 
 extension WindowGroup {
-    nonisolated init(_: LocalizedStringKey, @ViewBuilder content: () -> Content) {
-        self.init(content: content)
+    // A distinct closure label keeps the upstream init(_:content:) in overload resolution.
+    @_disfavoredOverload
+    nonisolated init(_: LocalizedStringKey, @ViewBuilder fallbackContent: () -> Content) {
+        self.init(content: fallbackContent)
     }
 }
 
 // MARK: - Window sizing
 
-struct WindowResizability: Sendable {
-    static let contentSize = WindowResizability()
+struct FallbackWindowResizability: Sendable {
+    @_disfavoredOverload
+    static let contentSize = Self()
 }
 
 extension Scene {
-    nonisolated func defaultSize(width _: CGFloat, height _: CGFloat) -> some Scene {
-        self
-    }
-
-    nonisolated func windowResizability(_: WindowResizability) -> some Scene {
+    @_disfavoredOverload
+    nonisolated func windowResizability(_: FallbackWindowResizability) -> some Scene {
         self
     }
 }
 
 // MARK: - Commands
 
-struct CommandGroupPlacement: Sendable {
-    static let newItem = CommandGroupPlacement()
+struct FallbackCommandGroupPlacement: Sendable {
+    @_disfavoredOverload
+    static let newItem = Self()
 }
 
-struct CommandGroup<Content: View>: Commands {
-    nonisolated init(
-        replacing _: CommandGroupPlacement,
-        @ViewBuilder addition _: () -> Content
-    ) {}
+struct FallbackCommandGroup {}
 
-    nonisolated var body: EmptyCommands {
-        EmptyCommands()
-    }
-
-    nonisolated static func _makeCommands(
-        content: _GraphValue<Self>,
-        inputs: _CommandsInputs
-    ) -> _CommandsOutputs {
-        EmptyCommands._makeCommands(content: content[\.body], inputs: inputs)
-    }
+// A local type named CommandGroup would hide the upstream type during lookup.
+@_disfavoredOverload
+nonisolated func CommandGroup<Content: View>(
+    replacing _: FallbackCommandGroupPlacement,
+    @ViewBuilder addition _: () -> Content
+) -> FallbackCommandGroup {
+    FallbackCommandGroup()
 }
 
 extension Scene {
     // Do not evaluate command content or create unsupported menu graph nodes.
-    nonisolated func commands<Content: View>(
-        @CommandsBuilder content _: () -> CommandGroup<Content>
-    ) -> some Scene {
+    @_disfavoredOverload
+    nonisolated func commands(_ content: () -> FallbackCommandGroup) -> some Scene {
         self
     }
 }

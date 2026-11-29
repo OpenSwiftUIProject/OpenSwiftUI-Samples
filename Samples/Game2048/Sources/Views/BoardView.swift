@@ -16,37 +16,21 @@ struct BoardView: View {
     var body: some View {
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
-            let spacing = min(max(side * 0.025, 6), 14)
-            let tileSize = max(
-                (side - spacing * CGFloat(Board.size + 1)) / CGFloat(Board.size),
-                0
-            )
+            let grid = BoardGrid(side: side)
 
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(Color.boardBackground)
 
-                ForEach(allPositions, id: \.self) { position in
-                    TileView(value: nil)
-                        .frame(width: tileSize, height: tileSize)
-                        .offset(
-                            offset(
-                                for: position,
-                                tileSize: tileSize,
-                                spacing: spacing
-                            )
-                        )
-                }
+                grid.fill(Color.tileEmpty)
+                    .accessibilityHidden(true)
 
                 ForEach(board.positionedTiles) { positionedTile in
                     TileView(value: positionedTile.tile.value)
-                        .frame(width: tileSize, height: tileSize)
+                        .frame(width: grid.tileSize, height: grid.tileSize)
                         .offset(
-                            offset(
-                                for: positionedTile.position,
-                                tileSize: tileSize,
-                                spacing: spacing
-                            )
+                            x: grid.offset(for: positionedTile.position.column),
+                            y: grid.offset(for: positionedTile.position.row)
                         )
                         .transition(
                             .asymmetric(
@@ -71,24 +55,35 @@ struct BoardView: View {
         .aspectRatio(1, contentMode: .fit)
         .accessibilityLabel("2048 board")
     }
+}
 
-    private var allPositions: [Board.Position] {
-        (0..<Board.size).flatMap { row in
-            (0..<Board.size).map { column in
-                Board.Position(column: column, row: row)
-            }
-        }
+private struct BoardGrid: Shape {
+    let tileSize: CGFloat
+    private let spacing: CGFloat
+
+    init(side: CGFloat) {
+        spacing = min(max(side * 0.025, 6), 14)
+        tileSize = max((side - spacing * CGFloat(Board.size + 1)) / CGFloat(Board.size), 0)
     }
 
-    private func offset(
-        for position: Board.Position,
-        tileSize: CGFloat,
-        spacing: CGFloat
-    ) -> CGSize {
-        CGSize(
-            width: spacing + CGFloat(position.column) * (tileSize + spacing),
-            height: spacing + CGFloat(position.row) * (tileSize + spacing)
-        )
+    nonisolated func offset(for index: Int) -> CGFloat {
+        spacing + CGFloat(index) * (tileSize + spacing)
+    }
+
+    nonisolated func path(in rect: CGRect) -> Path {
+        Path { path in
+            for row in 0..<Board.size {
+                for column in 0..<Board.size {
+                    let cell = CGRect(
+                        x: rect.minX + offset(for: column),
+                        y: rect.minY + offset(for: row),
+                        width: tileSize,
+                        height: tileSize
+                    )
+                    path.addPath(Path(roundedRect: cell, cornerRadius: TileView.cornerRadius))
+                }
+            }
+        }
     }
 }
 
