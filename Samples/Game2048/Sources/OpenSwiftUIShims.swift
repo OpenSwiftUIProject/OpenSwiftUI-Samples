@@ -6,8 +6,7 @@
 #if OpenSwiftUI
 import OpenSwiftUI
 
-// App-local no-op fallbacks for APIs missing from OpenSwiftUI 0.24.
-// Remove these as the corresponding APIs become available upstream.
+// Fallbacks for the OpenSwiftUI 0.24 binary distribution.
 
 // MARK: - Accessibility
 
@@ -46,6 +45,15 @@ extension ContentTransition {
     }
 }
 
+// MARK: - Gradients
+
+extension ShapeStyle where Self == Color {
+    @_disfavoredOverload
+    static func linearGradient(colors: [Color], startPoint _: UnitPoint, endPoint _: UnitPoint) -> Color {
+        colors.first ?? .clear
+    }
+}
+
 // MARK: - Window title
 
 extension WindowGroup {
@@ -61,6 +69,7 @@ struct WindowResizability: Sendable {
 }
 
 extension Scene {
+    @_disfavoredOverload
     nonisolated func defaultSize(width _: CGFloat, height _: CGFloat) -> some Scene {
         self
     }

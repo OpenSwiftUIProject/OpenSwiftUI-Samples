@@ -10,40 +10,38 @@ import SwiftUI
 #endif
 
 struct TileView: View {
-    let value: Int?
+    nonisolated static let cornerRadius: CGFloat = 10
+    let value: Int
 
     var body: some View {
         let colors = TileColors.colors(for: value)
 
-        RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(colors.background)
+        Rectangle()
+            .fill(.linearGradient(
+                colors: [colors.background, colors.background.mix(with: .black, by: 0.14)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ))
+            .clipShape(.rect(cornerRadius: Self.cornerRadius))
             .overlay {
-                if let value {
-                    GeometryReader { proxy in
-                        Text(value.formatted())
-                            .font(
-                                .system(
-                                    size: fontSize(
-                                        for: value,
-                                        tileWidth: proxy.size.width
-                                    ),
-                                    weight: .heavy,
-                                    design: .rounded
-                                )
+                GeometryReader { proxy in
+                    Text(value.formatted())
+                        .font(
+                            .system(
+                                size: fontSize(for: value, tileWidth: proxy.size.width),
+                                weight: .heavy,
+                                design: .rounded
                             )
-                            .foregroundStyle(colors.foreground)
-                            .contentTransition(
-                                .numericText(value: Double(value))
-                            )
-                            .minimumScaleFactor(0.35)
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
+                        )
+                        .foregroundStyle(colors.foreground)
+                        .contentTransition(.numericText(value: Double(value)))
+                        .minimumScaleFactor(0.35)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(value.map(String.init) ?? "")
-            .accessibilityHidden(value == nil)
+            .accessibilityLabel(String(value))
     }
 
     private func fontSize(for value: Int, tileWidth: CGFloat) -> CGFloat {
@@ -63,13 +61,11 @@ struct TileView: View {
 }
 
 private enum TileColors {
-    static func colors(for value: Int?) -> (
+    static func colors(for value: Int) -> (
         background: Color,
         foreground: Color
     ) {
         switch value {
-        case nil:
-            (.tileEmpty, .tileDarkText)
         case 2:
             (.tile2, .tileDarkText)
         case 4:
@@ -99,6 +95,7 @@ private enum TileColors {
 }
 
 extension Color {
+    static let gameAccent = Color(red: 0.53, green: 0.26, blue: 0.16)
     static let gameBackground = Color(
         red: 0.96,
         green: 0.94,

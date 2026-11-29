@@ -1,6 +1,7 @@
 # OpenSwiftUI-Samples
 
 Sample apps built with OpenSwiftUI for iOS, macOS, visionOS, and Android.
+Game2048 also runs on Linux with the [UIKit backend](Samples/Game2048/README.md#linux).
 
 ## Samples
 
