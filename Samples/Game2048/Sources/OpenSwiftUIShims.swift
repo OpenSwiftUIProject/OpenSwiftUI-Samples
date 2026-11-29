@@ -32,6 +32,29 @@ extension View {
     }
 }
 
+// MARK: - Content transitions
+
+extension View {
+    @_disfavoredOverload
+    nonisolated func contentTransition(_: ContentTransition) -> some View {
+        self
+    }
+}
+
+extension ContentTransition {
+    @_disfavoredOverload
+    static func numericText(value _: some BinaryFloatingPoint) -> ContentTransition {
+        .identity
+    }
+}
+
+// MARK: - Gradients
+
+@_disfavoredOverload
+func LinearGradient(colors: [Color], startPoint _: UnitPoint, endPoint _: UnitPoint) -> Color {
+    colors.first ?? .clear
+}
+
 // MARK: - Window title
 
 extension WindowGroup {
@@ -50,6 +73,11 @@ struct FallbackWindowResizability: Sendable {
 }
 
 extension Scene {
+    @_disfavoredOverload
+    nonisolated func defaultSize(width _: CGFloat, height _: CGFloat) -> some Scene {
+        self
+    }
+
     @_disfavoredOverload
     nonisolated func windowResizability(_: FallbackWindowResizability) -> some Scene {
         self
