@@ -18,12 +18,33 @@ let sharedSwiftSettings: [SwiftSetting] = [
     .interoperabilityMode(.Cxx, .when(platforms: [.android])),
 ]
 
+// Swift Bundler relinks each executable as the app's shared library. The
+// sources are the platform-neutral `main.swift` of `Samples/<Name>/Apple`.
+func appTarget(_ sample: String) -> Target {
+    .executableTarget(
+        name: "\(sample)App",
+        dependencies: [
+            .target(name: sample),
+            .product(name: "OpenSwiftUI", package: "OpenSwiftUI"),
+            .product(
+                name: "OpenSwiftUIAndroidHost",
+                package: "OpenSwiftUI",
+                condition: .when(platforms: [.android])
+            ),
+        ],
+        path: "Bundler/\(sample)",
+        swiftSettings: sharedSwiftSettings
+    )
+}
+
 let package = Package(
     name: "OpenSwiftUISamplesAndroid",
     platforms: [.macOS(.v15)],
     products: [
         .library(name: "HelloWorldAndroid", type: .dynamic, targets: ["HelloWorldAndroid"]),
         .library(name: "Game2048Android", type: .dynamic, targets: ["Game2048Android"]),
+        .executable(name: "HelloWorldApp", targets: ["HelloWorldApp"]),
+        .executable(name: "Game2048App", targets: ["Game2048App"]),
     ],
     dependencies: [
         openSwiftUIDependency,
@@ -51,6 +72,8 @@ let package = Package(
             path: "App/HelloWorld",
             swiftSettings: sharedSwiftSettings
         ),
+        appTarget("HelloWorld"),
+        appTarget("Game2048"),
         .target(
             name: "Game2048",
             dependencies: [

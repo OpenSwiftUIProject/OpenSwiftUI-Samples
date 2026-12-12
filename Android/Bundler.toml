@@ -1,0 +1,20 @@
+config_version = "3.1.0"
+
+# OpenSwiftUIAndroidHost supplies the Android entry point and main activity.
+# Each app is named after its sample, so `SAMPLE` selects it directly.
+
+[apps.HelloWorld]
+product = "HelloWorldApp"
+version = "1.0.0"
+identifier = "org.openswiftui.samples.helloworld"
+android.min_sdk = 28
+android.target_sdk = 34
+android.compile_sdk = 35
+
+[apps.Game2048]
+product = "Game2048App"
+version = "1.0.0"
+identifier = "org.openswiftui.samples.game2048"
+android.min_sdk = 28
+android.target_sdk = 34
+android.compile_sdk = 35
