@@ -18,18 +18,6 @@ extension View {
     nonisolated func accessibilityLabel<S: StringProtocol>(_: S) -> some View {
         self
     }
-
-    @_disfavoredOverload
-    nonisolated func accessibilityElement(
-        children _: AccessibilityChildBehavior = .ignore
-    ) -> some View {
-        self
-    }
-
-    @_disfavoredOverload
-    nonisolated func accessibilityHidden(_: Bool) -> some View {
-        self
-    }
 }
 
 // MARK: - Window title
@@ -52,32 +40,6 @@ struct FallbackWindowResizability: Sendable {
 extension Scene {
     @_disfavoredOverload
     nonisolated func windowResizability(_: FallbackWindowResizability) -> some Scene {
-        self
-    }
-}
-
-// MARK: - Commands
-
-struct FallbackCommandGroupPlacement: Sendable {
-    @_disfavoredOverload
-    static let newItem = Self()
-}
-
-struct FallbackCommandGroup {}
-
-// A local type named CommandGroup would hide the upstream type during lookup.
-@_disfavoredOverload
-nonisolated func CommandGroup<Content: View>(
-    replacing _: FallbackCommandGroupPlacement,
-    @ViewBuilder addition _: () -> Content
-) -> FallbackCommandGroup {
-    FallbackCommandGroup()
-}
-
-extension Scene {
-    // Do not evaluate command content or create unsupported menu graph nodes.
-    @_disfavoredOverload
-    nonisolated func commands(_ content: () -> FallbackCommandGroup) -> some Scene {
         self
     }
 }

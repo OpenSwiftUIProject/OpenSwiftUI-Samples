@@ -40,19 +40,19 @@ struct CurvePlot: View {
                 control2: point(preset.secondControl)
             )
         }
-        // Keep the gradient rectangular so OpenSwiftUI can draw it with a gradient layer.
-        var aboveCurve = curve
-        aboveCurve.addLine(to: .zero)
-        aboveCurve.closeSubpath()
+        var area = curve
+        area.addLine(to: CGPoint(x: size.width, y: baseline))
+        area.closeSubpath()
 
         let marker = point(UnitPoint(x: time, y: position))
         return ZStack(alignment: .topLeading) {
-            LinearGradient(
-                colors: [.curveLavender.opacity(0.38), .curveLavender.opacity(0.04)],
-                startPoint: .top,
-                endPoint: .bottom
+            area.fill(
+                LinearGradient(
+                    colors: [.curveLavender.opacity(0.38), .curveLavender.opacity(0.04)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
             )
-            aboveCurve.fill(Color.plotInk)
             Path { path in
                 for index in 0...4 {
                     let fraction = CGFloat(index) / 4

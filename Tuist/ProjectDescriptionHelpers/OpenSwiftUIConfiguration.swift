@@ -25,7 +25,7 @@ struct OpenSwiftUIConfiguration {
         if binary {
             packages = [.package(
                 url: "https://github.com/OpenSwiftUIProject/OpenSwiftUI-spm.git",
-                from: "0.26.0"
+                from: "0.27.0"
             )]
             appDependencies = []
             return
